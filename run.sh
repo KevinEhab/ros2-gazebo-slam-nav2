@@ -2,48 +2,51 @@
 
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
-source /opt/ros/jazzy/setup.bash
+if [[ ! -r /opt/ros/jazzy/setup.bash ]]; then
+    echo "ROS 2 Jazzy is required. Install it under /opt/ros/jazzy." >&2
+    exit 1
+fi
+source /opt/ros/jazzy/setup.bash || exit 1
 [ -f "../../install/setup.bash" ] && source "../../install/setup.bash"
-[ -f "$HOME/Desktop/ros2_ws/install/setup.bash" ] && source "$HOME/Desktop/ros2_ws/install/setup.bash"
 
 MAP_NAME="detour_street"
 
 case "$1" in
-  setup)     
+  setup)
     python3 scripts/setup_configs.py ;;
-  sim)        
+  sim)
     ros2 launch launch/sim.launch.py ;;
   rviz)
     rviz2 --ros-args -p use_sim_time:=true ;;
   teleop)
     ros2 run teleop_twist_keyboard teleop_twist_keyboard \
       --ros-args -p stamped:=false -r cmd_vel:=/cmd_vel ;;
-  slam)       
+  slam)
     ros2 launch slam_toolbox online_async_launch.py \
       slam_params_file:="$PWD/config/slam_params.yaml" use_sim_time:=true ;;
-  savemap)   
+  savemap)
     mkdir -p maps
     ros2 run nav2_map_server map_saver_cli -f "$PWD/maps/$MAP_NAME" \
       --ros-args -p use_sim_time:=true -p save_map_timeout:=20.0
     ls -lh "maps/$MAP_NAME".{yaml,pgm} ;;
-  localize)   
+  localize)
     ros2 launch nav2_bringup localization_launch.py \
       map:="$PWD/maps/$MAP_NAME.yaml" params_file:="$PWD/config/nav2_params.yaml" \
       use_sim_time:=true ;;
-  initpose)   
+  initpose)
     ros2 topic pub -t 5 -r 2 /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
       '{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 0.0, z: 0.0}, orientation: {w: 1.0}}, covariance: [0.25,0,0,0,0,0, 0,0.25,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0, 0,0,0,0,0,0.07]}}' ;;
-  nav2)       
+  nav2)
     ros2 launch nav2_bringup navigation_launch.py \
       params_file:="$PWD/config/nav2_params.yaml" use_sim_time:=true \
       autostart:=true use_composition:=False ;;
-  check)     
+  check)
     for n in controller_server planner_server bt_navigator velocity_smoother collision_monitor; do
       echo "===== $n ====="; ros2 lifecycle get "/$n"
     done ;;
-  goal)       
+  goal)
     X=${2:-12.0}; Y=${3:-0.0}; YAW=${4:-0.0}
-    read -r QZ QW < <(python3 -c "import math;y=$YAW;print(math.sin(y/2), math.cos(y/2))")
+    read -r QZ QW < <(python3 -c 'import math, sys; y=float(sys.argv[1]); print(math.sin(y/2), math.cos(y/2))' "$YAW") || exit 1
     ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
       "{pose: {header: {frame_id: map}, pose: {position: {x: $X, y: $Y, z: 0.0}, orientation: {x: 0.0, y: 0.0, z: $QZ, w: $QW}}}}" \
       --feedback ;;

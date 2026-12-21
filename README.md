@@ -1,14 +1,27 @@
 # ROS 2 Gazebo SLAM & Nav2 Robot
 
-**By Kevin Ihab Maher**
+Personal robotics simulation by Kevin Ihab Maher
 
-A ROS 2 Jazzy simulation project featuring a custom differential-drive robot that maps a Gazebo street environment with SLAM Toolbox, localizes with AMCL, and navigates around obstacles to a goal using Nav2.
+This ROS 2 Jazzy project configures a differential-drive robot for SLAM Toolbox mapping, AMCL localization and Nav2 route planning in Gazebo.
 
 ## Overview
 
 The robot starts at one end of a 20 x 12 m street world. A central building blocks the direct route, so the robot must build a map, localize itself on the saved map, and plan a detour around the obstacle to reach the green goal marker.
 
-Verified run: `./run.sh goal 12 0 0` completed successfully in about 36 seconds with 0 recoveries.
+![Saved occupancy map and configured footprint](images/map_and_footprint.png)
+
+## What the files establish
+
+The saved occupancy map has 404 × 281 cells at 0.05 m per cell. The geometry check confirms that the local and global costmaps both use a 0.60 × 0.50 m rectangle. The wheels extend 0.05 m beyond the body on each side.
+
+The markers indicate the configured start and goal. No recorded trajectory, elapsed time or recovery count is available.
+
+To check the geometry and regenerate the image without ROS, run these commands from the repository root in a Python 3.12 environment.
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/check_geometry.py
+```
 
 ## Robot
 
@@ -34,32 +47,9 @@ Custom URDF robot (`my_robot`), not a TurtleBot:
 | Nav2 | Global/local planning and obstacle avoidance |
 | RViz2 | Map, robot model, LaserScan, and path visualization |
 
-## Repository structure
+## Simulation requirements
 
-```text
-ros2-gazebo-slam-nav2/
-├── config/
-│   ├── nav2_params.yaml
-│   └── slam_params.yaml
-├── launch/
-│   └── sim.launch.py
-├── maps/
-│   ├── detour_street.pgm
-│   └── detour_street.yaml
-├── scripts/
-│   └── setup_configs.py
-├── urdf/
-│   └── robot.urdf
-├── worlds/
-│   └── detour_street.sdf
-├── run.sh
-├── LICENSE
-└── README.md
-```
-
-## Requirements
-
-- Ubuntu with ROS 2 Jazzy
+- Ubuntu 24.04 with ROS 2 Jazzy and python3-yaml
 - Gazebo Sim (`gz`)
 - Nav2 (`nav2_bringup`, `nav2_map_server`)
 - SLAM Toolbox
@@ -78,7 +68,7 @@ cd robot_description
 chmod +x run.sh
 ```
 
-Generate the configuration files once if needed:
+Configuration files are included. To regenerate them from installed Jazzy defaults, run the following command. It overwrites both YAML files in `config/`.
 
 ```bash
 ./run.sh setup
@@ -106,7 +96,7 @@ In RViz2, set Fixed Frame to `map`, add RobotModel (`/robot_description`), Laser
 
 ## Navigation workflow
 
-After mapping, restart the simulation and run:
+Stop SLAM and the previous simulation first. From the project root, start each long-running command in a separate terminal. Wait for AMCL before setting the initial pose. Confirm the five checked nodes are active before sending the goal.
 
 ```bash
 ./run.sh sim
@@ -118,11 +108,11 @@ After mapping, restart the simulation and run:
 ./run.sh goal 12 0 0
 ```
 
-The goal command sends a `NavigateToPose` action goal. The robot plans a path around the central building and drives to the goal marker.
+The goal command sends a `NavigateToPose` action goal. To document a run, save the action feedback and terminal result alongside the simulation settings.
 
 ## Notes
 
-- Simulation time is used throughout (`use_sim_time:=true`) so ROS nodes stay synchronized with Gazebo.
+- The visualization, localization and navigation commands enable simulation time.
 - The saved map is included in `maps/`, so navigation can be run without remapping.
 - Teleop keys only work when the teleop terminal has focus.
 

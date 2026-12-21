@@ -213,7 +213,7 @@ local_costmap:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
       always_send_full_costmap: true
-      footprint: '[[0.30, 0.20], [0.30, -0.20], [-0.30, -0.20], [-0.30, 0.20]]'
+      footprint: '[[0.30, 0.25], [0.30, -0.25], [-0.30, -0.25], [-0.30, 0.25]]'
 global_costmap:
   global_costmap:
     ros__parameters:
@@ -249,7 +249,7 @@ global_costmap:
         cost_scaling_factor: 3.0
         inflation_radius: 0.55
       always_send_full_costmap: true
-      footprint: '[[0.30, 0.20], [0.30, -0.20], [-0.30, -0.20], [-0.30, 0.20]]'
+      footprint: '[[0.30, 0.25], [0.30, -0.25], [-0.30, -0.25], [-0.30, 0.25]]'
 map_saver:
   ros__parameters:
     save_map_timeout: 5.0
