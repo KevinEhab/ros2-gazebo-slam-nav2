@@ -8,13 +8,33 @@ This ROS 2 Jazzy project configures a differential-drive robot for SLAM Toolbox 
 
 The robot starts at one end of a 20 x 12 m street world. A central building blocks the direct route, so the robot must build a map, localize itself on the saved map, and plan a detour around the obstacle to reach the green goal marker.
 
-![Saved occupancy map and configured footprint](images/map_and_footprint.png)
+## Recorded navigation run
 
-## What the files establish
+Nav2 reported **SUCCEEDED** with `error_code: 0` for one simulated goal. The [movement clip (MP4)](media/robot_moving.mp4) shows the robot approaching the central building and moving along its side. The clip covers part of the run.
+
+| Gazebo street scene | RViz2 occupancy map |
+|:---:|:---:|
+| <img src="images/gazebo_robot.png" width="245" alt="Blue robot facing the central building between two parked cars"> | ![RViz2 map showing the robot and three obstacles](images/rviz_map.png) |
+
+### Planned detour
+
+The blue line on `/plan` passes to the left of the building in this RViz2 view. It shows the planner's proposed route. The screenshots do not record the full trajectory.
+
+![RViz2 planned path bending around the building alongside Nav2 feedback](images/rviz_path_to_goal.png)
+
+### Goal result
+
+The last visible feedback reports **36.148 seconds** of navigation time, **0 recoveries** and approximately **0.103 m** remaining. The success message follows that sample. The terminal does not show a separate completion time or identify the exact configuration revision.
+
+![Nav2 action feedback and successful terminal result](images/terminal_goal_succeeded.png)
+
+## Map and footprint checks
+
+![Saved occupancy map and configured footprint](images/map_and_footprint.png)
 
 The saved occupancy map has 404 × 281 cells at 0.05 m per cell. The geometry check confirms that the local and global costmaps both use a 0.60 × 0.50 m rectangle. The wheels extend 0.05 m beyond the body on each side.
 
-The markers indicate the configured start and goal. No recorded trajectory, elapsed time or recovery count is available.
+The map markers show the configured start and goal positions for the default navigation example.
 
 To check the geometry and regenerate the image without ROS, run these commands from the repository root in a Python 3.12 environment.
 
@@ -108,7 +128,7 @@ Stop SLAM and the previous simulation first. From the project root, start each l
 ./run.sh goal 12 0 0
 ```
 
-The goal command sends a `NavigateToPose` action goal. To document a run, save the action feedback and terminal result alongside the simulation settings.
+The goal command sends a `NavigateToPose` action goal. To save feedback and the result for a new run, use `./run.sh goal 12 0 0 2>&1 | tee nav2-goal.log` in place of the last command.
 
 ## Notes
 
