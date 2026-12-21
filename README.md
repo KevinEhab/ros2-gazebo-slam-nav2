@@ -1,6 +1,6 @@
 # ROS 2 Gazebo SLAM & Nav2 Robot
 
-Personal robotics simulation by Kevin Ihab Maher
+Individual robotics simulation project by Kevin Ihab Maher
 
 This ROS 2 Jazzy project configures a differential-drive robot for SLAM Toolbox mapping, AMCL localization and Nav2 route planning in Gazebo.
 
